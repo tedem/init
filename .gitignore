@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# Windows
+Thumbs.db
+
+# Editors
+.idea/
+*.swp
+
+# Homebrew bundle lock file
+Brewfile.lock.json
+
+# Never commit secrets or private keys
+*.pem
+*.key
+id_*
+!id_*.pub
+.env

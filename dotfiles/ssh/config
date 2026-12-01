@@ -1,0 +1,10 @@
+Host github.com
+  AddKeysToAgent yes
+  UseKeychain yes
+  IdentityFile ~/.ssh/id_ed25519
+
+# Template for additional hosts:
+# Host ALIAS
+#   HostName HOSTNAME
+#   User USERNAME
+#   IdentityFile ~/.ssh/id_ed25519
