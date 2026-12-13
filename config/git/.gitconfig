@@ -1,0 +1,49 @@
+[user]
+	signingkey = 649D93CE392AFE7F0F12F1A9B991C5541DF4794B
+	email = tedem@tedem.dev
+	name = Medet Erdal
+
+[init]
+	defaultBranch = main
+
+[fetch]
+	prune = true
+
+[commit]
+	gpgsign = true
+
+[tag]
+	gpgSign = true
+
+[core]
+	editor = code --wait
+	whitespace = trailing-space,space-before-tab
+	autocrlf = input
+	ignorecase = false
+
+[gpg]
+	program = gpg
+	format = openpgp
+
+[pull]
+	rebase = true
+
+[push]
+	default = simple
+	followTags = true
+	autoSetupRemote = true
+
+[receive]
+	denyNonFastForwards = true
+
+[merge]
+	ff = only
+	conflictstyle = zdiff3
+
+[diff]
+	algorithm = histogram
+	colorMoved = default
+	renames = true
+
+[column]
+	ui = auto

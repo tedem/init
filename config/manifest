@@ -1,0 +1,16 @@
+# Files this repository keeps, one per line:
+#
+#   <path under config/>   <path on the machine>
+#
+# A trailing slash marks a folder; every file inside it is kept.
+# Add a line here to start keeping a new file, then run `make backup`.
+
+git/.gitconfig          ~/.gitconfig
+ssh/config              ~/.ssh/config
+zsh/.zprofile           ~/.zprofile
+zsh/.zshrc              ~/.zshrc
+zsh/.hushlogin          ~/.hushlogin
+vscode/settings.json    ~/Library/Application Support/Code/User/settings.json
+vscode/keybindings.json ~/Library/Application Support/Code/User/keybindings.json
+vscode/snippets/        ~/Library/Application Support/Code/User/snippets/
+claude/skills/          ~/.claude/skills/

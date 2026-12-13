@@ -1,0 +1,274 @@
+#!/usr/bin/env bash
+#
+# dotfiles — back up this Mac's configuration and install it on another.
+#
+# Usage: bin/dotfiles <command> [--dry-run]
+#
+# Commands:
+#   backup    Copy every file in config/manifest from this Mac into the
+#             repository and regenerate the Brewfile
+#   install   Set up a Mac: Command Line Tools, Homebrew, restore, packages
+#   restore   Copy the repository's files onto this Mac; a file that would
+#             be overwritten is saved to ~/.dotfiles-backup/<time>/ first
+#   status    Show which files match, differ or exist on one side only
+#   diff      Show the differences (repository → this Mac)
+#   help      Show this message
+#
+# --dry-run (-n) prints what backup, install and restore would do.
+# Runs on the stock macOS bash (3.2).
+
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CONFIG="$ROOT/config"
+MANIFEST="$CONFIG/manifest"
+BREWFILE="$CONFIG/homebrew/Brewfile"
+SAVE_DIR="$HOME/.dotfiles-backup/$(date +%Y%m%d-%H%M%S)"
+DRY_RUN=0
+
+# --- Output -------------------------------------------------------------------
+
+if [[ -t 1 ]]; then
+  BOLD=$'\033[1m' RESET=$'\033[0m' BLUE=$'\033[34m' GREEN=$'\033[32m' YELLOW=$'\033[33m' RED=$'\033[31m'
+else
+  BOLD='' RESET='' BLUE='' GREEN='' YELLOW='' RED=''
+fi
+
+step() { printf '%s==>%s %s%s%s\n' "$BLUE" "$RESET" "$BOLD" "$*" "$RESET"; }
+ok()   { printf '  %s✓%s %s\n' "$GREEN" "$RESET" "$*"; }
+warn() { printf '  %s!%s %s\n' "$YELLOW" "$RESET" "$*"; }
+die()  { printf '%serror:%s %s\n' "$RED" "$RESET" "$*" >&2; exit 1; }
+
+run() {
+  if (( DRY_RUN )); then
+    printf '  %s[dry-run]%s %s\n' "$YELLOW" "$RESET" "$*"
+  else
+    "$@"
+  fi
+}
+
+has() { command -v "$1" >/dev/null 2>&1; }
+
+# Shorten $HOME to ~ for display.
+pretty() { local tilde='~'; printf '%s' "${1/#"$HOME"/$tilde}"; }
+
+# --- Manifest -----------------------------------------------------------------
+
+# Print each manifest entry as "repo-path|machine-path", with ~ expanded.
+entries() {
+  local line repo machine
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    [[ -z "${line//[[:space:]]/}" || "$line" == \#* ]] && continue
+    repo="${line%%[[:space:]]*}"
+    machine="${line#"$repo"}"
+    machine="${machine#"${machine%%[![:space:]]*}"}"
+    [[ "$machine" == "~/"* ]] && machine="$HOME/${machine#"~/"}"
+    printf '%s|%s\n' "$repo" "$machine"
+  done < "$MANIFEST"
+}
+
+# Print "repo-file|machine-file" for every file an entry covers. A folder
+# entry covers the files on both sides, so new and removed files show up.
+files_of() {
+  local repo="$1" machine="$2" rel
+  if [[ "$repo" != */ ]]; then
+    printf '%s|%s\n' "$CONFIG/$repo" "$machine"
+    return
+  fi
+  {
+    if [[ -d "$CONFIG/$repo" ]]; then (cd "$CONFIG/$repo" && find . -type f ! -name .DS_Store); fi
+    if [[ -d "$machine" ]]; then (cd "$machine" && find . -type f ! -name .DS_Store); fi
+  } | sed 's|^\./||' | sort -u | while IFS= read -r rel; do
+    printf '%s|%s\n' "$CONFIG/$repo$rel" "$machine$rel"
+  done
+}
+
+all_files() {
+  local repo machine
+  while IFS='|' read -r repo machine <&3; do
+    files_of "$repo" "$machine"
+  done 3< <(entries)
+}
+
+name_of() { printf '%s' "${1#"$CONFIG/"}"; }
+
+# --- Homebrew -----------------------------------------------------------------
+
+load_brew() {
+  local prefix
+  for prefix in /opt/homebrew /usr/local; do
+    if [[ -x "$prefix/bin/brew" ]]; then
+      eval "$("$prefix/bin/brew" shellenv)"
+      return 0
+    fi
+  done
+  return 1
+}
+
+# --- Commands -----------------------------------------------------------------
+
+cmd_backup() {
+  step "Backing up configuration"
+  local repo machine
+  while IFS='|' read -r repo machine <&3; do
+    if [[ "$repo" == */ ]]; then
+      if [[ -d "$machine" ]]; then
+        run mkdir -p "$CONFIG/$repo"
+        run rsync -a --delete --exclude .DS_Store "$machine" "$CONFIG/$repo"
+        ok "$repo"
+      else
+        warn "$repo skipped (no $(pretty "$machine"))"
+      fi
+    elif [[ -f "$machine" ]]; then
+      run mkdir -p "$(dirname "$CONFIG/$repo")"
+      run cp "$machine" "$CONFIG/$repo"
+      ok "$repo"
+    else
+      warn "$repo skipped (no $(pretty "$machine"))"
+    fi
+  done 3< <(entries)
+
+  step "Backing up Homebrew packages and VS Code extensions"
+  if has brew || load_brew; then
+    run brew bundle dump --force --file="$BREWFILE"
+    ok "homebrew/Brewfile"
+  else
+    warn "skipped (Homebrew is not installed)"
+  fi
+
+  if (( ! DRY_RUN )) && has git && git -C "$ROOT" rev-parse >/dev/null 2>&1; then
+    step "Changes"
+    git -C "$ROOT" status --short -- config | sed 's/^/  /'
+  fi
+}
+
+restore_file() {
+  local src="$1" dest="$2"
+  if [[ -f "$dest" ]] && cmp -s "$src" "$dest"; then
+    ok "$(name_of "$src") (unchanged)"
+    return
+  fi
+  if [[ -e "$dest" ]]; then
+    local saved="$SAVE_DIR/${dest#"$HOME/"}"
+    run mkdir -p "$(dirname "$saved")"
+    run cp -p "$dest" "$saved"
+    SAVED=1
+  fi
+  run mkdir -p "$(dirname "$dest")"
+  run cp "$src" "$dest"
+  ok "$(name_of "$src") → $(pretty "$dest")"
+}
+
+cmd_restore() {
+  step "Restoring configuration"
+  local src dest
+  SAVED=0
+  while IFS='|' read -r src dest <&3; do
+    [[ -f "$src" ]] || continue
+    restore_file "$src" "$dest"
+  done 3< <(all_files)
+
+  if [[ -d "$HOME/.ssh" ]]; then
+    run chmod 700 "$HOME/.ssh"
+    [[ -f "$HOME/.ssh/config" ]] && run chmod 600 "$HOME/.ssh/config"
+  fi
+  if (( SAVED )); then
+    step "Overwritten files were saved to $(pretty "$SAVE_DIR")"
+  fi
+}
+
+cmd_install() {
+  step "Checking Xcode Command Line Tools"
+  if xcode-select -p >/dev/null 2>&1; then
+    ok "installed"
+  else
+    run xcode-select --install
+    die "finish the Command Line Tools installer, then run this command again"
+  fi
+
+  step "Checking Homebrew"
+  if has brew || load_brew; then
+    ok "installed"
+  elif (( DRY_RUN )); then
+    printf '  %s[dry-run]%s install Homebrew from https://brew.sh\n' "$YELLOW" "$RESET"
+  else
+    /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
+    load_brew || die "Homebrew was installed but cannot be found"
+  fi
+
+  cmd_restore
+
+  step "Installing Homebrew packages and VS Code extensions"
+  if has brew; then
+    has code || warn "the code command is missing: VS Code extensions will be skipped"
+    run brew bundle --file="$BREWFILE"
+  else
+    warn "skipped (Homebrew is not installed)"
+  fi
+
+  step "Done. Still to do by hand:"
+  printf '  - Restore your GPG and SSH keys (README → Keys)\n'
+  printf '  - Sign in where tokens are needed: gh auth login, npm login\n'
+  printf '  - Review macos/defaults.sh, then run: make macos\n'
+  printf '  - Open a new terminal to load the shell configuration\n'
+}
+
+cmd_status() {
+  local src dest state
+  while IFS='|' read -r src dest <&3; do
+    [[ -f "$src" || -f "$dest" ]] || continue
+    if [[ ! -f "$src" ]]; then
+      state="${YELLOW}only on this Mac${RESET}"
+    elif [[ ! -f "$dest" ]]; then
+      state="${YELLOW}only in repository${RESET}"
+    elif cmp -s "$src" "$dest"; then
+      state="${GREEN}same${RESET}"
+    else
+      state="${RED}differs${RESET}"
+    fi
+    printf '  %-44s %s\n' "$(name_of "$src")" "$state"
+  done 3< <(all_files)
+}
+
+cmd_diff() {
+  local src dest changed=0 a b
+  while IFS='|' read -r src dest <&3; do
+    a="$src" b="$dest"
+    [[ -f "$a" ]] || a=/dev/null
+    [[ -f "$b" ]] || b=/dev/null
+    if ! diff -u --label "repo/$(name_of "$src")" --label "$(pretty "$dest")" "$a" "$b"; then
+      changed=1
+    fi
+  done 3< <(all_files)
+  (( changed )) || ok "the repository and this Mac match"
+}
+
+usage() { sed -n '3,19p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; }
+
+# --- Entry point --------------------------------------------------------------
+
+main() {
+  local cmd="${1:-help}" arg
+  shift || true
+  for arg in "$@"; do
+    case "$arg" in
+      -n|--dry-run) DRY_RUN=1 ;;
+      *) die "unknown option: $arg" ;;
+    esac
+  done
+
+  [[ "$(uname -s)" == "Darwin" ]] || die "this repository targets macOS"
+  [[ -f "$MANIFEST" ]] || die "missing $MANIFEST"
+
+  case "$cmd" in
+    backup)  cmd_backup ;;
+    install) cmd_install ;;
+    restore) cmd_restore ;;
+    status)  cmd_status ;;
+    diff)    cmd_diff ;;
+    help|-h|--help) usage ;;
+    *) usage; die "unknown command: $cmd" ;;
+  esac
+}
+
+main "$@"
