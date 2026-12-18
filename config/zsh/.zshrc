@@ -14,3 +14,9 @@ export HERD_PHP_83_INI_SCAN_DIR="/Users/tedem/Library/Application Support/Herd/c
 export HERD_PHP_84_INI_SCAN_DIR="/Users/tedem/Library/Application Support/Herd/config/php/84/"
 export HERD_PHP_85_INI_SCAN_DIR="/Users/tedem/Library/Application Support/Herd/config/php/85/"
 export HERD_PHP_86_INI_SCAN_DIR="/Users/tedem/Library/Application Support/Herd/config/php/86/"
+
+# ------------------------------------------------------------------------------
+# Rust (rustup from Homebrew, which leaves its commands out of PATH)
+# ------------------------------------------------------------------------------
+
+export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
