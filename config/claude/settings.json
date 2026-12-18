@@ -1,0 +1,29 @@
+{
+  "skipWorkflowUsageWarning": true,
+  "switchModelsOnFlag": true,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/commit-rules.py\"; [ ! -f \"$f\" ] || python3 \"$f\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$HOME/.claude/hooks/commit-rules.py\"; [ ! -f \"$f\" ] || python3 \"$f\"",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  }
+}

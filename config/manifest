@@ -14,3 +14,5 @@ vscode/settings.json    ~/Library/Application Support/Code/User/settings.json
 vscode/keybindings.json ~/Library/Application Support/Code/User/keybindings.json
 vscode/snippets/        ~/Library/Application Support/Code/User/snippets/
 claude/skills/          ~/.claude/skills/
+claude/hooks/           ~/.claude/hooks/
+claude/settings.json    ~/.claude/settings.json
