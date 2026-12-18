@@ -53,7 +53,7 @@ Notes:
 ```text
 chore: refresh Brewfile with `redis` and `gh`
 chore: add `commit-type` Claude skill
-fix: remove root `.DS_Store` in `clean_zip`
+fix: remove root `.DS_Store` in Zipure
 feat: keep VS Code snippets
 docs: explain key restore
 ci: add gitleaks secret scan
