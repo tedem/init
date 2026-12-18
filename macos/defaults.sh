@@ -34,11 +34,6 @@ set_name LocalHostName "Medet-Mac-mini"  # local network (.local)
 set_name HostName "Medet-Mac-mini"       # terminal
 
 echo "==> Keyboard"
-# Fast key repeat with a short delay before it starts.
-run defaults write NSGlobalDomain KeyRepeat -int 2
-run defaults write NSGlobalDomain InitialKeyRepeat -int 15
-# Repeat a held key instead of showing the accent menu.
-run defaults write NSGlobalDomain ApplePressAndHoldEnabled -bool false
 # Leave quotes, dashes, capitals and spelling alone while typing code.
 run defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
 run defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
@@ -50,25 +45,27 @@ echo "==> Finder"
 run defaults write NSGlobalDomain AppleShowAllExtensions -bool true
 run defaults write com.apple.finder ShowPathbar -bool true
 run defaults write com.apple.finder ShowStatusBar -bool true
+# Show hidden files, such as .env and .gitignore.
+run defaults write com.apple.finder AppleShowAllFiles -bool true
+# Open folders in list view, except those with a view of their own.
+run defaults write com.apple.finder FXPreferredViewStyle -string "Nlsv"
 # Folders first when sorting by name; search the current folder.
 run defaults write com.apple.finder _FXSortFoldersFirst -bool true
 run defaults write com.apple.finder FXDefaultSearchScope -string "SCcf"
-# No warning when changing a file extension.
-run defaults write com.apple.finder FXEnableExtensionChangeWarning -bool false
 # No .DS_Store files on network and USB drives.
 run defaults write com.apple.desktopservices DSDontWriteNetworkStores -bool true
 run defaults write com.apple.desktopservices DSDontWriteUSBStores -bool true
 
 echo "==> Screenshots"
-# PNG files in ~/Screenshots, without the window shadow.
-run mkdir -p "$HOME/Screenshots"
-run defaults write com.apple.screencapture location -string "$HOME/Screenshots"
+# PNG files in ~/Desktop/Screenshots, without the window shadow.
+run mkdir -p "$HOME/Desktop/Screenshots"
+run defaults write com.apple.screencapture location -string "$HOME/Desktop/Screenshots"
 run defaults write com.apple.screencapture type -string "png"
 run defaults write com.apple.screencapture disable-shadow -bool true
 
-echo "==> Dock and Spaces"
-# Keep Spaces in the order you put them.
-run defaults write com.apple.dock mru-spaces -bool false
+echo "==> Dock"
+# Only the apps you keep in the Dock, not the recent ones.
+run defaults write com.apple.dock show-recents -bool false
 # Uncomment to hide the Dock automatically:
 # run defaults write com.apple.dock autohide -bool true
 
