@@ -22,6 +22,17 @@ run() {
   fi
 }
 
+# Set one of the Mac's names; asks for your password only when it has to change.
+set_name() {
+  [[ "$(scutil --get "$1" 2>/dev/null)" == "$2" ]] || run sudo scutil --set "$1" "$2"
+}
+
+echo "==> Computer name"
+# Change these on another Mac. The last two cannot contain spaces.
+set_name ComputerName "Medet Mac mini"   # Finder and AirDrop
+set_name LocalHostName "Medet-Mac-mini"  # local network (.local)
+set_name HostName "Medet-Mac-mini"       # terminal
+
 echo "==> Keyboard"
 # Fast key repeat with a short delay before it starts.
 run defaults write NSGlobalDomain KeyRepeat -int 2
