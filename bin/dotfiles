@@ -10,11 +10,11 @@
 #   install   Set up a Mac: Command Line Tools, Homebrew, restore, packages
 #   restore   Copy the repository's files onto this Mac; a file that would
 #             be overwritten is saved to ~/.dotfiles-backup/<time>/ first
-#   status    Show which files match, differ or exist on one side only
+#   status    Show which files match, differ, or exist on one side only
 #   diff      Show the differences (repository → this Mac)
 #   help      Show this message
 #
-# --dry-run (-n) prints what backup, install and restore would do.
+# --dry-run (-n) prints what backup, install, and restore would do.
 # Runs on the stock macOS bash (3.2).
 
 set -euo pipefail
@@ -133,7 +133,7 @@ cmd_backup() {
     run brew bundle dump --force --file="$BREWFILE"
     ok "homebrew/Brewfile"
   else
-    warn "skipped (Homebrew is not installed)"
+    warn "skipped (Homebrew isn't installed)"
   fi
 
   if (( ! DRY_RUN )) && has git && git -C "$ROOT" rev-parse >/dev/null 2>&1; then
@@ -193,7 +193,7 @@ cmd_install() {
     printf '  %s[dry-run]%s install Homebrew from https://brew.sh\n' "$YELLOW" "$RESET"
   else
     /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
-    load_brew || die "Homebrew was installed but cannot be found"
+    load_brew || die "Homebrew was installed but can't be found"
   fi
 
   cmd_restore
@@ -203,11 +203,11 @@ cmd_install() {
     has code || warn "the code command is missing: VS Code extensions will be skipped"
     run brew bundle --file="$BREWFILE"
   else
-    warn "skipped (Homebrew is not installed)"
+    warn "skipped (Homebrew isn't installed)"
   fi
 
   step "Done. Still to do by hand:"
-  printf '  - Restore your GPG and SSH keys (README → Keys)\n'
+  printf '  - Restore your GPG and SSH keys (see "Keys" in README.md)\n'
   printf '  - Sign in where tokens are needed: gh auth login, npm login\n'
   printf '  - Review macos/defaults.sh, then run: make macos\n'
   printf '  - Open a new terminal to load the shell configuration\n'

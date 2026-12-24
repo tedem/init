@@ -28,20 +28,20 @@ set_name() {
 }
 
 echo "==> Computer name"
-# Change these on another Mac. The last two cannot contain spaces.
+# Change these on another Mac. The last two can't contain spaces.
 set_name ComputerName "Medet Mac mini"   # Finder and AirDrop
 set_name LocalHostName "Medet-Mac-mini"  # local network (.local)
 set_name HostName "Medet-Mac-mini"       # terminal
 
 echo "==> Keyboard"
-# Leave quotes, dashes, capitals and spelling alone while typing code.
+# Leave quotes, dashes, capitals, and spelling alone while typing code.
 run defaults write NSGlobalDomain NSAutomaticQuoteSubstitutionEnabled -bool false
 run defaults write NSGlobalDomain NSAutomaticDashSubstitutionEnabled -bool false
 run defaults write NSGlobalDomain NSAutomaticCapitalizationEnabled -bool false
 run defaults write NSGlobalDomain NSAutomaticSpellingCorrectionEnabled -bool false
 
 echo "==> Finder"
-# Show every file extension, the path bar and the status bar.
+# Show every file extension, the path bar, and the status bar.
 run defaults write NSGlobalDomain AppleShowAllExtensions -bool true
 run defaults write com.apple.finder ShowPathbar -bool true
 run defaults write com.apple.finder ShowStatusBar -bool true
@@ -69,7 +69,7 @@ run defaults write com.apple.dock show-recents -bool false
 # Uncomment to hide the Dock automatically:
 # run defaults write com.apple.dock autohide -bool true
 
-echo "==> Restarting Finder, Dock and SystemUIServer"
+echo "==> Restarting Finder, Dock, and SystemUIServer"
 for app in Finder Dock SystemUIServer; do
   run killall "$app" 2>/dev/null || true
 done
