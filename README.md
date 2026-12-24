@@ -1,8 +1,6 @@
-<p align="center">
-  <img src=".github/assets/banner.png" alt="~/init: back up my Mac with make backup, rebuild it with make install" width="100%">
-</p>
-
 # init
+
+![init: Back up my Mac and rebuild it with one command. A terminal window inside a round arrow, above the label "make install"](.github/assets/social-preview.png)
 
 Everything needed to rebuild my Mac for development: shell, Git, SSH and VS Code settings, Homebrew packages, VS Code extensions, Claude Code skills, hooks and settings, and macOS preferences. One command backs them up, and another installs them.
 
@@ -51,7 +49,6 @@ Then review `git diff` and commit.
 | `make macos`   | Applies the macOS preferences in `macos/defaults.sh`                                                    |
 | `make lint`    | Runs shellcheck on the scripts                                                                          |
 | `make secrets` | Scans the repository and its history with gitleaks                                                      |
-| `make images`  | Renders the README banner and the social preview from their HTML with Chrome                            |
 
 Add `DRY_RUN=1` to `backup`, `install`, `restore`, or `macos` to see what would happen without changing anything: `make install DRY_RUN=1`.
 
@@ -72,7 +69,7 @@ Add `DRY_RUN=1` to `backup`, `install`, `restore`, or `macos` to see what would 
 │   └── zsh/                   # .zprofile, .zshrc, .hushlogin → ~/
 ├── macos/defaults.sh          # macOS preferences (Finder, keyboard, screenshots)
 ├── .github/
-│   └── assets/                # README banner and social preview (HTML → PNG)
+│   └── assets/                # social preview, as SVG and PNG
 └── Makefile
 ```
 

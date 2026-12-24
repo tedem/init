@@ -1,12 +1,10 @@
 # Shortcuts for bin/dotfiles. Add DRY_RUN=1 to preview: make install DRY_RUN=1
 
-CLI    := bin/dotfiles
-CHROME := /Applications/Google Chrome.app/Contents/MacOS/Google Chrome
-ASSETS := .github/assets
-FLAGS  := $(if $(DRY_RUN),--dry-run)
+CLI   := bin/dotfiles
+FLAGS := $(if $(DRY_RUN),--dry-run)
 
 .DEFAULT_GOAL := help
-.PHONY: help backup install restore status diff macos lint secrets images
+.PHONY: help backup install restore status diff macos lint secrets
 
 help: ## Show the available commands
 	@awk 'BEGIN {FS = ":.*## "} /^[a-z]+:.*## / {printf "  \033[36m%-8s\033[0m %s\n", $$1, $$2}' $(MAKEFILE_LIST)
@@ -34,11 +32,3 @@ lint: ## Check the shell scripts with shellcheck
 
 secrets: ## Scan the repo and its history for secrets with gitleaks
 	@gitleaks git --redact --verbose .
-
-images: ## Render the README banner and social preview with Chrome
-	@for card in banner:1280,400 social-preview:1280,640; do \
-	  name=$${card%%:*}; size=$${card#*:}; \
-	  "$(CHROME)" --headless=new --disable-gpu --hide-scrollbars --force-device-scale-factor=2 \
-	    --window-size=$$size --screenshot="$(CURDIR)/$(ASSETS)/$$name.png" \
-	    "file://$(CURDIR)/$(ASSETS)/$$name.html" 2>/dev/null && echo "  $(ASSETS)/$$name.png"; \
-	done

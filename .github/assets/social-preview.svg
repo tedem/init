@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs>
+    <linearGradient id="disc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b4590c"/><stop offset="1" stop-color="#3a1703"/></linearGradient>
+    <linearGradient id="rim" x1=".15" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity=".08"/><stop offset="1" stop-color="#fff" stop-opacity=".35"/></linearGradient>
+    <linearGradient id="step" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#fff" stop-opacity=".04"/></linearGradient>
+    <linearGradient id="arrow" gradientUnits="userSpaceOnUse" x1="0" y1="154" x2="0" y2="386"><stop offset="0" stop-color="#ffcf7a"/><stop offset="1" stop-color="#f59a23"/></linearGradient>
+    <linearGradient id="chip" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".26"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="14"/></filter>
+    <clipPath id="under"><rect x="823.0" y="432" width="250" height="72" rx="36.0"/></clipPath>
+  </defs>
+  <rect width="1280" height="640" fill="#000"/>
+  <g id="screen">
+    <circle cx="948" cy="320" r="236" fill="url(#disc)"/>
+    <circle cx="948" cy="270" r="116" fill="url(#step)"/>
+    <path d="M972.1 156.5A116 116 0 1 1 861.8 192.4" fill="none" stroke="url(#arrow)" stroke-width="24" stroke-linecap="round"/>
+    <path d="M887.2 164.1L839.6 175.1L881.3 212.6Z" fill="#ffc566" stroke="#ffc566" stroke-width="10" stroke-linejoin="round"/>
+    <circle cx="948" cy="320" r="234.5" fill="none" stroke="url(#rim)" stroke-width="3"/>
+  </g>
+  <rect x="892.0" y="236.0" width="112" height="88" rx="22" fill="#000" opacity=".5" filter="url(#soft)"/>
+  <rect x="892.0" y="226.0" width="112" height="88" rx="22" fill="#fff"/>
+  <path d="M920.0 255.0l17 15l-17 15" fill="none" stroke="#a34d08" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M950.0 285.0h26" stroke="#a34d08" stroke-width="10" stroke-linecap="round"/>
+  <rect x="823.0" y="444" width="250" height="72" rx="36.0" fill="#000" opacity=".45" filter="url(#soft)"/>
+  <g clip-path="url(#under)"><use href="#screen" filter="url(#soft)"/><rect x="823.0" y="432" width="250" height="72" fill="#1c0b01" opacity=".45"/></g>
+  <rect x="824.0" y="433" width="248" height="70" rx="35.0" fill="url(#chip)" stroke="url(#rim)" stroke-width="2"/>
+  <text x="948" y="478.0" font-size="28" font-weight="600" text-anchor="middle" fill="#fff" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">make install</text>
+  <text x="89" y="322" font-size="164" font-weight="600" letter-spacing="-5" fill="#fff" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">init</text>
+  <text x="96" y="392" font-size="36" font-weight="500" letter-spacing="-.6" fill="#a1a1a6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">Back up my Mac and</text>
+  <text x="96" y="440" font-size="36" font-weight="500" letter-spacing="-.6" fill="#a1a1a6" font-family="Inter, 'Helvetica Neue', Arial, sans-serif">rebuild it with one command.</text>
+</svg>
