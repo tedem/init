@@ -4,15 +4,15 @@
 
 # init
 
-Everything needed to rebuild my Mac for development: shell, Git, SSH and VS Code settings, Homebrew packages, VS Code extensions, Claude Code skills, hooks and settings, and macOS preferences. One command backs them up, one command installs them.
+Everything needed to rebuild my Mac for development: shell, Git, SSH and VS Code settings, Homebrew packages, VS Code extensions, Claude Code skills, hooks and settings, and macOS preferences. One command backs them up, and another installs them.
 
-Files are **copied**, not linked: the repository is a snapshot you refresh with `make backup`, and `make install` puts it back.
+Files are **copied**, not linked: The repository is a snapshot you refresh with `make backup`, and `make install` puts it back.
 
 ## Quick start
 
 On a new Mac:
 
-1. Install the apps you use by hand: VS Code (then run *Shell Command: Install 'code' command in PATH* from its Command Palette), Laravel Herd, JetBrains Mono, Claude Code.
+1. Install the apps you use by hand: VS Code (then run **Shell Command: Install 'code' command in PATH** from its Command Palette), Laravel Herd, JetBrains Mono, and Claude Code.
 2. Install the Command Line Tools, which bring `git` and `make`:
 
    ```bash
@@ -41,21 +41,21 @@ Then review `git diff` and commit.
 
 ## Commands
 
-| Command        | What it does                                                                          |
-| -------------- | ------------------------------------------------------------------------------------- |
-| `make backup`  | Copies every file in [`config/manifest`](config/manifest) into `config/` and regenerates the Brewfile |
-| `make install` | Command Line Tools check, Homebrew (installed if missing), `restore`, then `brew bundle` |
-| `make restore` | Copies `config/` onto this Mac; files it would overwrite go to `~/.dotfiles-backup/<time>/` first |
-| `make status`  | Lists every file as *same*, *differs*, *only in repository* or *only on this Mac*      |
-| `make diff`    | Shows the differences, repository → this Mac                                           |
-| `make macos`   | Applies the macOS preferences in `macos/defaults.sh`                                   |
-| `make lint`    | Runs shellcheck on the scripts                                                         |
-| `make secrets` | Scans the repository and its history with gitleaks                                     |
-| `make images`  | Renders the README banner and the social preview from their HTML with Chrome           |
+| Command        | What it does                                                                                            |
+| -------------- | ------------------------------------------------------------------------------------------------------- |
+| `make backup`  | Copies every file in [`config/manifest`](config/manifest) into `config/` and regenerates the Brewfile   |
+| `make install` | Checks the Command Line Tools, installs Homebrew if it's missing, then runs `restore` and `brew bundle` |
+| `make restore` | Copies `config/` onto this Mac. Files it would overwrite go to `~/.dotfiles-backup/<time>/` first       |
+| `make status`  | Lists every file as "same", "differs", "only in repository", or "only on this Mac"                      |
+| `make diff`    | Shows the differences from the repository to this Mac                                                   |
+| `make macos`   | Applies the macOS preferences in `macos/defaults.sh`                                                    |
+| `make lint`    | Runs shellcheck on the scripts                                                                          |
+| `make secrets` | Scans the repository and its history with gitleaks                                                      |
+| `make images`  | Renders the README banner and the social preview from their HTML with Chrome                            |
 
-Add `DRY_RUN=1` to `backup`, `install`, `restore` or `macos` to see what would happen without changing anything: `make install DRY_RUN=1`.
+Add `DRY_RUN=1` to `backup`, `install`, `restore`, or `macos` to see what would happen without changing anything: `make install DRY_RUN=1`.
 
-`restore` never deletes: a file that exists only on the Mac stays where it is.
+`restore` never deletes: A file that exists only on the Mac stays where it is.
 
 ## What is kept
 
@@ -85,11 +85,11 @@ claude/skills/          ~/.claude/skills/
 
 ### Claude Code
 
-`config/claude/skills/` holds the skills in `~/.claude/skills/`. After `make install`, Claude Code finds them on its next start; nothing else needs turning on. A new skill is picked up by the next `make backup`.
+`config/claude/skills/` holds the skills in `~/.claude/skills/`. After `make install`, Claude Code finds them on its next start, and nothing else needs turning on. A new skill is picked up by the next `make backup`.
 
-`config/claude/hooks/commit-rules.py`, turned on in `config/claude/settings.json`, works in every project: Claude Code cannot check, write or propose a commit message until it has read the project's `AGENTS.md` and `CONTRIBUTING.md`, again after each message of mine. A project with neither file is left alone. It runs on the `python3` of the Command Line Tools.
+`config/claude/hooks/commit-rules.py`, turned on in `config/claude/settings.json`, works in every project: Claude Code can't check, write, or propose a commit message until it has read the project's `AGENTS.md` and `CONTRIBUTING.md`, again after each message of mine. A project with neither file is left alone. It runs on the `python3` of the Command Line Tools.
 
-### What is not kept
+### What isn't kept
 
 These hold tokens or account data and stay out of the repository on purpose:
 
@@ -137,9 +137,9 @@ ssh -T git@github.com
 ## Safety
 
 - `restore` saves every file it overwrites, so a bad restore can be undone from `~/.dotfiles-backup/`.
-- `.gitignore` blocks common secret files, and `make secrets` runs [gitleaks](https://github.com/gitleaks/gitleaks) on the full history; run it before pushing.
-- `.zshrc` and `vscode/settings.json` contain Herd paths under `/Users/tedem`; they assume the same user name and Laravel Herd.
+- `.gitignore` blocks common secret files, and `make secrets` runs [gitleaks](https://github.com/gitleaks/gitleaks) on the full history. Run it before pushing.
+- `.zshrc` and `vscode/settings.json` contain Herd paths under `/Users/tedem`. They assume the same user name and Laravel Herd.
 
 ## Contributing
 
-Commit messages follow [CONTRIBUTING.md](CONTRIBUTING.md).
+[CONTRIBUTING.md](CONTRIBUTING.md) links to the rules shared by all my projects and adds what this repository needs.

@@ -5,7 +5,7 @@
 # Homebrew
 Brewfile.lock.json
 
-# Secrets never belong here (see README → What is not kept)
+# Secrets never belong here (see "What isn't kept" in README.md)
 .env
 .npmrc
 *.pem
