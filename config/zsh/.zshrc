@@ -20,3 +20,4 @@ export HERD_PHP_86_INI_SCAN_DIR="/Users/tedem/Library/Application Support/Herd/c
 # ------------------------------------------------------------------------------
 
 export PATH="/opt/homebrew/opt/rustup/bin:$PATH"
+[[ -r "/Users/tedem/Code/terminal/apple-terminal/terminal.zsh" ]] && source "/Users/tedem/Code/terminal/apple-terminal/terminal.zsh"

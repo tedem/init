@@ -82,6 +82,8 @@
     "terminal.integrated.defaultProfile.osx": "zsh",
     "terminal.integrated.fontSize": 13,
     "window.autoDetectColorScheme": true,
+    "workbench.preferredLightColorTheme": "Aven Light",
+    "workbench.preferredDarkColorTheme": "Aven Dark",
     "window.commandCenter": true,
     "workbench.fontAliasing": "antialiased",
     "workbench.iconTheme": "material-icon-theme",
@@ -95,5 +97,5 @@
     "workbench.editor.useModal": "some",
     "bladeFormatter.format.indentSize": 2,
     "js/ts.updateImportsOnFileMove.enabled": "always",
-    "chat.viewSessions.orientation": "stacked"
+    "chat.viewSessions.orientation": "stacked",
 }

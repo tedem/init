@@ -1,6 +1,6 @@
 ---
 name: commit-type
-description: Decide the Conventional Commits type and subject of every commit message before proposing it, from the repository's CONTRIBUTING.md ("Choosing the type"), then validate it with commitlint using that commit's own files. Use every time a commit message is written or proposed, a `git commit` command is handed to the user, or past commit messages are reviewed or rewritten, in any repository whose CONTRIBUTING.md has a "Choosing the type" section (settiny.com, tedem.dev, commitlint-plugin-copyedit).
+description: Decide the Conventional Commits type and subject of every commit message before proposing it, from the repository's CONTRIBUTING.md ("Choosing the type"), then validate it with the repository's own tool (Limon, or commitlint where there is no Limon) using that commit's own files. Use every time a commit message is written or proposed, a `git commit` command is handed to the user, or past commit messages are reviewed or rewritten, in any repository whose CONTRIBUTING.md has a "Choosing the type" section (settiny.com, tedem.dev, limon, commitlint-plugin-copyedit).
 ---
 
 # Choosing the commit type
@@ -18,7 +18,7 @@ The type is decided from what the change does for someone using the site, not fr
 
 ## Procedure, for each commit
 
-1. **Read the rules fresh.** Read the repository's `CONTRIBUTING.md`: the types table, "Choosing the type" and the notes under it (`refactor` or `chore`, settings and the database, one commit one change). Don't answer from memory: the projects differ in details.
+1. **Read the rules fresh.** Read the repository's `AGENTS.md`, where it has one (Limon writes it), and its `CONTRIBUTING.md`: the types table, "Choosing the type" and the notes under it (`refactor` or `chore`, settings and the database, one commit one change). Don't answer from memory: the projects differ in details.
 
 2. **List the commit's files** (`git diff --stat` for the files in this commit, or `git show --stat <hash>`). If they do two different things, plan two commits before choosing any type.
 
@@ -39,19 +39,31 @@ The type is decided from what the change does for someone using the site, not fr
 
 5. **Check the subject against the type.** A `fix` says what is right now (`fix: keep crawlers off mix pages`), a `refactor` says what moved or changed shape, a `feat` says what people get. The subject names what changed, not its origin ("review fixes", "sync with upstream"), and is not vaguer than the diff. Follow the repository's form rules too: 50 characters, imperative, no articles, American English, code in backticks, names spelled as their makers do.
 
-6. **Validate with the commit's own files**, never the whole tree:
+6. **Validate with the commit's own files**, never the whole tree, and with the tool the repository has.
+
+   With a `limon.config.js` (or `.mjs`) at the top of the repository, Limon:
+
+   ```bash
+   echo "$m" | COMMIT_FILES="path/a path/b" npx --no limon commit-msg
+   ```
+
+   With a `commitlint.config.*` and no Limon, commitlint:
 
    ```bash
    echo "$m" | COMMIT_FILES="path/a path/b" npx --no -- commitlint
    ```
 
-   For a commit already made (reviewing or rewriting history), name the commit instead, so its own diffs are read; `COMMIT_FILES` sees no diff for committed files. Needs `@tedem/commitlint-plugin-copyedit` 0.2.0 or later:
+   Don't run `npx commitlint` where Limon is: the package is there, but the rules are in `limon.config.js`, which only Limon reads.
+
+   For a commit already made (reviewing or rewriting history), name the commit instead, so its own diffs are read; `COMMIT_FILES` sees no diff for committed files:
 
    ```bash
-   echo "$m" | COMMIT_REF=<hash> npx --no -- commitlint
+   git log -1 --format=%B <hash> | COMMIT_REF=<hash> npx --no limon commit-msg
    ```
 
-   A `type-fits-files` failure means the wrong type or two changes to split, never a reason to reword around it. commitlint cannot tell `feat`, `fix`, `refactor` and `perf` apart: steps 3–5 are what decide those.
+   With commitlint, the same with `npx --no -- commitlint` at the end (needs `@tedem/commitlint-plugin-copyedit` 0.2.0 or later). Don't use `limon commit-msg --last` for this: in Limon 0.2.0 it takes the message from the last commit but judges the type by the files of the working tree, so it refuses right messages.
+
+   Check the exit code, not only the output. A `type-fits-files` failure means the wrong type or two changes to split, never a reason to reword around it. No tool can tell `feat`, `fix`, `refactor` and `perf` apart: steps 3–5 are what decide those.
 
 7. **Close calls go to the user.** When CONTRIBUTING.md allows two types, say both and ask; don't pick alone.
 
