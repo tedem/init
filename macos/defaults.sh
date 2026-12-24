@@ -5,7 +5,7 @@
 # Usage: macos/defaults.sh [--dry-run]
 #
 # Review every setting before running and comment out what you don't want.
-# Keyboard changes take effect after logging out and back in.
+# Keyboard, appearance, and scrolling changes take effect after logging out and back in.
 
 set -euo pipefail
 
@@ -32,6 +32,12 @@ echo "==> Computer name"
 set_name ComputerName "Medet Mac mini"   # Finder and AirDrop
 set_name LocalHostName "Medet-Mac-mini"  # local network (.local)
 set_name HostName "Medet-Mac-mini"       # terminal
+
+echo "==> Appearance and scrolling"
+# Light by day and dark by night.
+run defaults write NSGlobalDomain AppleInterfaceStyleSwitchesAutomatically -bool true
+# Scroll in the direction of the wheel, not of the content.
+run defaults write NSGlobalDomain com.apple.swipescrolldirection -bool false
 
 echo "==> Keyboard"
 # Leave quotes, dashes, capitals, and spelling alone while typing code.
@@ -74,4 +80,4 @@ for app in Finder Dock SystemUIServer; do
   run killall "$app" 2>/dev/null || true
 done
 
-echo "Done. Log out and back in for the keyboard settings."
+echo "Done. Log out and back in for the keyboard, appearance, and scrolling settings."
