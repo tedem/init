@@ -1,60 +1,48 @@
 # Contributing
 
-## Commit messages
+The [shared contributing rules](https://github.com/tedem/.github/blob/main/CONTRIBUTING.md) hold here: signing, commit messages, writing style, types, branches, and pull requests. This file adds only what this repository needs.
 
-Commits follow [Conventional Commits](https://www.conventionalcommits.org):
+- **Way of working:** straight to `main`.
+- **Releases:** none. The repository is a snapshot of one Mac, so it has no versions, tags, or release notes.
 
-```text
-type: subject
+## Setup
+
+You need a Mac with the Command Line Tools (`xcode-select --install`). The checks need two more tools:
+
+```bash
+brew install shellcheck gitleaks
 ```
 
-- **One line.** The header is the whole message; at most 50 characters.
-- **Subject:** imperative mood ("add", not "added"), lowercase, no trailing period.
-- **No articles:** leave out _a_, _an_ and _the_.
-- **Code in backticks:** file names, commands and settings (``chore: add `gh` to Brewfile``).
-- **No scope:** `chore: …`, never `chore(zsh): …`.
-- **Names as their makers write them:** VS Code, GitHub, Homebrew, macOS.
+There are no Git hooks and no CI, so run the checks yourself before each commit:
 
-### Types
+- `make lint`: checks the shell scripts with shellcheck
+- `make secrets`: looks for secrets in the commits with gitleaks. It doesn't see changes that aren't committed yet, so read `git diff --cached` too, and run it again before a push.
 
-| Type       | Use for                                                                 |
-| ---------- | ----------------------------------------------------------------------- |
-| `feat`     | New capability of the tool: a command, an option, a new kind of file kept |
-| `fix`      | The tool or a kept file did something wrong before, not now             |
-| `refactor` | The tool's code changed shape, same behavior                            |
-| `perf`     | Same behavior, faster                                                   |
-| `docs`     | README, CONTRIBUTING, comments                                          |
-| `style`    | Formatting only                                                         |
-| `test`     | Tests                                                                   |
-| `build`    | The Makefile                                                            |
-| `ci`       | GitHub Actions workflows                                                |
-| `chore`    | Refreshed snapshots and settings: Brewfile, VS Code, Git, zsh, skills, macOS preferences |
+To try a change to `bin/dotfiles` or `macos/defaults.sh` without changing the Mac, add `DRY_RUN=1`: `make install DRY_RUN=1`.
+
+## Code
+
+- **Stock macOS only:** The scripts run on a new Mac, so they work with its own bash (3.2) and tools.
+- **Nothing lost:** `restore` saves each file before it overwrites it, and never deletes one.
+- **No secrets:** A file that holds a token or a private key is never added to `config/manifest`.
+- **Snapshots:** `make backup` overwrites the files under `config/` that `config/manifest` lists, and the Brewfile. Change them on the Mac, then run it.
+
+## Commit messages
 
 ### Choosing the type
 
-The type comes from what the change does for someone using the repository, not from which files it touches. Answer in order and stop at the first yes:
+The shared rules decide. Here, "whoever uses the project" is someone who backs up or sets up a Mac with it:
 
-1. Does `bin/dotfiles`, the Makefile or `macos/defaults.sh` now do something new, or keep a new kind of file (a new line in `config/manifest`)? → `feat`
-2. Did the tool, or a kept file, do something wrong before (a failing command, a broken shell function, an invalid config) that it does right now? → `fix`
-3. Same behavior, faster? → `perf`
-4. Same behavior, code renamed, moved or split? → `refactor`
-5. Only documentation / only formatting / only tests? → `docs` / `style` / `test`
-6. Only the Makefile → `build`; only a workflow → `ci`
-7. Otherwise, a snapshot from `make backup` or a hand-edited setting → `chore`
+- **The project's code** is `bin/dotfiles`, `macos/defaults.sh`, `config/manifest`, and the commands in the `Makefile`. A new command, option, or macOS preference is `feat`, and so is a new line in `config/manifest`.
+- **Snapshots** under `config/`, from `make backup` or edited by hand, are `chore`, even when they change how an app behaves. One that was broken and now works is `fix`.
+- **The Brewfile** lists the packages of the Mac, not dependencies of this project, so a change to it is `chore`, not `build`.
+- **The banner and the social preview** are `chore`.
 
-Notes:
-
-- **One commit, one change.** A `make backup` that refreshed the Brewfile and VS Code settings is one `chore` if both are routine; split it when one of them is a fix.
-- **Settings are `chore`** even when they change how an app behaves (`chore: enable format on save in VS Code`); `fix` is for a setting that was broken.
-- **Pushed history stays.** Don't rewrite pushed commits for a wording rule; only a secret or a file committed by mistake is a reason to.
-
-### Examples
+One `make backup` that refreshes several files is one `chore` if all of it is routine. A fix among them is a commit of its own.
 
 ```text
 chore: refresh Brewfile with `redis` and `gh`
-chore: add `commit-type` Claude skill
-fix: remove root `.DS_Store` in Zipure
 feat: keep VS Code snippets
+fix: correct path of rustup in `.zshrc`
 docs: explain key restore
-ci: add gitleaks secret scan
 ```
