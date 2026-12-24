@@ -2,7 +2,7 @@
 
 ![init: Back up my Mac and rebuild it with one command. A terminal window inside a round arrow, above the label "make install"](.github/assets/social-preview.png)
 
-Everything needed to rebuild my Mac for development: shell, Git, SSH and VS Code settings, Homebrew packages, VS Code extensions, Claude Code skills, hooks and settings, and macOS preferences. One command backs them up, and another installs them.
+Everything needed to rebuild my Mac for development: shell, Git, SSH, and VS Code settings; Homebrew packages and VS Code extensions; Claude Code rules, skills, hooks, and settings; and macOS preferences. One command backs them up, and another installs them.
 
 Files are **copied**, not linked: The repository is a snapshot you refresh with `make backup`, and `make install` puts it back.
 
@@ -61,7 +61,7 @@ Add `DRY_RUN=1` to `backup`, `install`, `restore`, or `macos` to see what would 
 ├── bin/dotfiles               # the backup / install tool behind the Makefile
 ├── config/
 │   ├── manifest               # which files are kept and where they live
-│   ├── claude/                # Claude Code skills, hooks, settings → ~/.claude/
+│   ├── claude/                # Claude Code rules, skills, hooks, settings → ~/.claude/
 │   ├── git/.gitconfig         # Git, GPG-signed commits      → ~/.gitconfig
 │   ├── homebrew/Brewfile      # Homebrew packages and VS Code extensions
 │   ├── ssh/config             # SSH hosts                    → ~/.ssh/config
@@ -81,6 +81,8 @@ claude/skills/          ~/.claude/skills/
 ```
 
 ### Claude Code
+
+`config/claude/CLAUDE.md` holds my rules for every project, the writing style above all. Claude Code reads it at the start of each session.
 
 `config/claude/skills/` holds the skills in `~/.claude/skills/`. After `make install`, Claude Code finds them on its next start, and nothing else needs turning on. A new skill is picked up by the next `make backup`.
 
