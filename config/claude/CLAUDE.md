@@ -52,7 +52,7 @@ These hold in every language and every text, the interface included:
 - Names of buttons, menus, tabs, fields, and settings: Write them as on the screen, in bold in Markdown, HTML, and other formatted text (Click **Send**.) and in quotation marks in commit messages and other plain text (Click "Send".). Messages on the screen are always in quotation marks: The page says "No results".
 - Abbreviations: Write "US" without periods and plurals without an apostrophe: "APIs".
 - Write "for example" instead of "e.g." and "that is" instead of "i.e."
-- Contractions: Use the common ones: "don't", "doesn't", "it's", and "can't". Avoid unusual ones, such as "should've" and "there'd".
+- Contractions: Use the common ones: "don't", "doesn't", "it's", and "can't". Avoid unusual ones, such as "should've" and "there'd". Never join a noun and a verb: "The page is loading", not "The page's loading". Rule words in capitals, such as **MUST NOT**, stay as they are.
 - Write "OK" instead of "okay".
 - Titles of books and films go in italics, and titles of articles go in quotation marks. A word that is spoken of as a word goes in italics. Code goes in backticks.
 - Emphasis: Use italics, and rarely. Bold is for names of buttons and the like, for labels that open a paragraph or list item, for key sentences, and for rule words such as **MUST**.
